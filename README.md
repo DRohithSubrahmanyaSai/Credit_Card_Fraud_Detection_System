@@ -51,27 +51,6 @@
 
 ---
 
-## Demo & Screenshots
-
-> *Replace the placeholders below with actual screenshots of the running application.*
-
-### Hero Screen
-![Hero Screen](./docs/screenshots/hero.png)
-
-### Transaction Analysis & Contextual Inputs
-![Transaction Analysis](./docs/screenshots/presets.png)
-
-### Prediction Result (Legitimate Example)
-![Legitimate Transaction Example](./docs/screenshots/prediction.png)
-
-### Fraud Detection Explanation
-![Fraud Detection Example](./docs/screenshots/explainability.png)
-
-### Responsive Mobile View
-![Responsive Mobile View](./docs/screenshots/mobile.png)
-
----
-
 ## Machine Learning Pipeline & Architecture
 
 FraudSense AI is built around the famous Kaggle Credit Card Fraud dataset, which relies on PCA-transformed features to ensure data privacy.
