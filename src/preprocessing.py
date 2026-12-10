@@ -1,7 +1,6 @@
 import os
 import logging
 import joblib
-import numpy as np
 import pandas as pd
 
 from sklearn.preprocessing import StandardScaler
@@ -29,7 +28,7 @@ LOGGER = logging.getLogger(__name__)
 MODEL_DIR = "outputs/models"
 os.makedirs(MODEL_DIR, exist_ok=True)
 
-SCALER_PATH = os.path.join(MODEL_DIR, "feature_scaler.pkl")
+SCALER_PATH = os.path.join(MODEL_DIR, "scalers.pkl")
 
 
 # -------------------------------------------------
@@ -63,17 +62,15 @@ def scale_features(df):
     df["Amount"] = amount_scaler.fit_transform(df[["Amount"]])
     df["Time"] = time_scaler.fit_transform(df[["Time"]])
 
-    os.makedirs(MODEL_DIR, exist_ok=True)
-
     joblib.dump(
         {
             "amount_scaler": amount_scaler,
             "time_scaler": time_scaler
         },
-        os.path.join(MODEL_DIR, "scalers.pkl")
+        SCALER_PATH
     )
 
-    print("[OK] Saved feature scalers")
+    LOGGER.info("Saved feature scalers")
 
     return df
 

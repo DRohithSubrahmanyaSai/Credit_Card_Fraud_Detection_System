@@ -55,10 +55,9 @@
 
 FraudSense AI is built around the famous Kaggle Credit Card Fraud dataset, which relies on PCA-transformed features to ensure data privacy.
 
-1. **Input Simulation**: The frontend collects human-readable banking data (Merchant, VPN, OTP) alongside numerical parameters (Amount, Time, Duration).
-2. **Feature Mapping**: The UI translates preset banking behaviors into appropriate PCA vector adjustments to simulate real-world behavior accurately against the trained model.
-3. **Dual-Inference API**: The Flask backend routes the PCA vectors, scaled `Amount`, and `Time` parameters to pre-trained `scikit-learn` and `XGBoost` models.
-4. **Consensus & Explainability**: The system evaluates both model outputs. If they disagree, a warning is raised. The risk level is calculated, and the context variables are used to generate a human-readable Explainable AI summary.
+1. **Input Collection**: The frontend collects scaled `Time`, PCA features (V1-V28), and `Amount` for fraud prediction.
+2. **Prediction**: The Flask backend routes features to pre-trained `scikit-learn` (Random Forest) and `XGBoost` models.
+3. **Decision & Explainability**: The system evaluates both model outputs, calculates consensus probability, and determines risk level.
 
 ### Technology Stack
 - **Backend**: Python 3.x, Flask, Joblib
