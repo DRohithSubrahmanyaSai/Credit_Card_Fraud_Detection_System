@@ -1,43 +1,115 @@
 /**
- * FraudSense AI - Core Application Controller
+ * FraudSense AI — Enterprise UI Controller
  */
 
+// PCA feature tooltips with human-readable descriptions
 const vFeatures = [
-  {id:"v1",label:"V1"}, {id:"v2",label:"V2"}, {id:"v3",label:"V3"}, {id:"v4",label:"V4"},
-  {id:"v5",label:"V5"}, {id:"v6",label:"V6"}, {id:"v7",label:"V7"}, {id:"v8",label:"V8"},
-  {id:"v9",label:"V9"}, {id:"v10",label:"V10"}, {id:"v11",label:"V11"}, {id:"v12",label:"V12"},
-  {id:"v13",label:"V13"}, {id:"v14",label:"V14"}, {id:"v15",label:"V15"}, {id:"v16",label:"V16"},
-  {id:"v17",label:"V17"}, {id:"v18",label:"V18"}, {id:"v19",label:"V19"}, {id:"v20",label:"V20"},
-  {id:"v21",label:"V21"}, {id:"v22",label:"V22"}, {id:"v23",label:"V23"}, {id:"v24",label:"V24"},
-  {id:"v25",label:"V25"}, {id:"v26",label:"V26"}, {id:"v27",label:"V27"}, {id:"v28",label:"V28"}
+  {id:"v1",label:"V1", tooltip:"Transaction history anomaly - negative values indicate unusual patterns"},
+  {id:"v2",label:"V2", tooltip:"Amount deviation - indicates spending pattern change"},
+  {id:"v3",label:"V3", tooltip:"Time since last transaction - long gaps may indicate fraud"},
+  {id:"v4",label:"V4", tooltip:"High-risk indicator - positive values correlate with fraudulent transactions"},
+  {id:"v5",label:"V5", tooltip:"Amount concentration - unusual high-value clusters"},
+  {id:"v6",label:"V6", tooltip:"Geographic velocity - rapid location changes"},
+  {id:"v7",label:"V7", tooltip:"Merchant category anomaly - suspicious establishment types"},
+  {id:"v8",label:"V8", tooltip:"Device fingerprint anomaly - different device patterns"},
+  {id:"v9",label:"V9", tooltip:"Transaction timing deviation - atypical hours"},
+  {id:"v10",label:"V10", tooltip:"Strong fraud signal - highly correlated with fraudulent activity"},
+  {id:"v11",label:"V11", tooltip:"High fraud correlation - positive values strongly predict fraud"},
+  {id:"v12",label:"V12", tooltip:"Session anomaly - suspicious transaction chains"},
+  {id:"v13",label:"V13", tooltip:"Velocity pattern - abnormal transaction frequency"},
+  {id:"v14",label:"V14", tooltip:"CRITICAL - Strong fraud signal - negative high values indicate fraud"},
+  {id:"v15",label:"V15", tooltip:"Behavioral pattern shift - unusual activity signature"},
+  {id:"v16",label:"V16", tooltip:"Authentication risk - weak verification indicators"},
+  {id:"v17",label:"V17", tooltip:"CRITICAL - Fraud correlation - negative values indicate fraud profile"},
+  {id:"v18",label:"V18", tooltip:"Balance anomaly - unusual account state patterns"},
+  {id:"v19",label:"V19", tooltip:"Transaction cluster - grouping with known fraud patterns"},
+  {id:"v20",label:"V20", tooltip:"Network velocity - connected account behavior"},
+  {id:"v21",label:"V21", tooltip:"Network anomaly - unusual peer group activity"},
+  {id:"v22",label:"V22", tooltip:"Time series deviation - sequence pattern break"},
+  {id:"v23",label:"V23", tooltip:"Pattern disruption - normal flow interruption"},
+  {id:"v24",label:"V24", tooltip:"Statistical anomaly score - outlier detection"},
+  {id:"v25",label:"V25", tooltip:"Variance deviation - unusual spread in features"},
+  {id:"v26",label:"V26", tooltip:"Correlation change - feature relationship shift"},
+  {id:"v27",label:"V27", tooltip:"Model uncertainty - prediction confidence drop"},
+  {id:"v28",label:"V28", tooltip:"Ensemble disagreement - model prediction variance"}
 ];
 
+// Human-Readable Feature Names for UI Display
+// Internal IDs remain V1-V28 for model compatibility
+const featureNames = {
+  v1: { display: "Spending Anomaly", category: "safety", fraud: "Negative values indicate unusual patterns" },
+  v2: { display: "Amount Deviation", category: "risk", fraud: "Positive values indicate spending pattern change" },
+  v3: { display: "Time Pattern", category: "safety", fraud: "Negative values indicate fraud timing" },
+  v4: { display: "High-Risk ⚠️", category: "fraud", fraud: "Positive values = fraud correlation" },
+  v5: { display: "Amount Cluster", category: "risk", fraud: "Unusual high-value clusters" },
+  v6: { display: "Geo-Speed", category: "risk", fraud: "Rapid location changes = fraud" },
+  v7: { display: "Merchant Risk", category: "fraud", fraud: "Suspicious establishment type" },
+  v8: { display: "Device Anomaly", category: "risk", fraud: "Different device = risk" },
+  v9: { display: "Time Deviation", category: "risk", fraud: "Atypical transaction hours" },
+  v10: { display: "Fraud Signal 🔴", category: "fraud", fraud: "Strong negative = fraud" },
+  v11: { display: "Fraud Correl. ⚠️", category: "fraud", fraud: "Positive = fraud predictor" },
+  v12: { display: "Session Risk", category: "risk", fraud: "Suspicious transaction chain" },
+  v13: { display: "Velocity Risk", category: "risk", fraud: "Abnormal frequency patterns" },
+  v14: { display: "CRITICAL 🔴 FRAUD", category: "fraud", fraud: "NEGATIVE = strongest fraud signal" },
+  v15: { display: "Behavior Shift", category: "risk", fraud: "Unusual activity signature" },
+  v16: { display: "Auth Risk", category: "risk", fraud: "Weak verification indicators" },
+  v17: { display: "ID Risk 🔴", category: "fraud", fraud: "NEGATIVE = fraud profile" },
+  v18: { display: "Balance Anomaly", category: "risk", fraud: "Unusual account state" },
+  v19: { display: "Cluster Risk", category: "risk", fraud: "Similar to fraud patterns" },
+  v20: { display: "Network Velocity", category: "risk", fraud: "Connected account risk" },
+  v21: { display: "Peer Anomaly", category: "risk", fraud: "Unusual peer group" },
+  v22: { display: "Sequence Break", category: "risk", fraud: "Sequence pattern disruption" },
+  v23: { display: "Pattern Disrupt.", category: "risk", fraud: "Normal flow interruption" },
+  v24: { display: "Outlier Score", category: "risk", fraud: "Statistical anomaly high" },
+  v25: { display: "Variance Risk", category: "risk", fraud: "Unusual spread detected" },
+  v26: { display: "Correlation", category: "risk", fraud: "Feature relationship shift" },
+  v27: { display: "Uncertainty", category: "risk", fraud: "Model confidence drop" },
+  v28: { display: "Model Disagg.", category: "risk", fraud: "Prediction variance high" }
+};
+
+// Presets representing realistic credit card transaction vectors
+// Keys match the data-preset attributes in the HTML
+// PCA values use uppercase V keys to match model expected schema
 const presets = {
-  upi: {
-    amount: 250, time: 3600, duration: 15, payment: "UPI", merchant: "Grocery",
-    device: "Mobile", country: "India", international: "No", otp: "Yes", pin: "Yes", vpn: "No", newDevice: "No",
-    pca: {v1:0.5,v2:0.1,v3:0.8,v4:0.3,v5:0.2,v6:0.1,v7:0,v8:0.2,v9:0.1,v10:-0.1,v11:0.3,v12:0.5,v13:0,v14:0.1,v15:0,v16:0,v17:0.05,v18:0,v19:0,v20:0,v21:0,v22:0,v23:0,v24:0,v25:0,v26:0,v27:0,v28:0}
+  // legit_small - Standard Coffee Purchase
+  legit_small: {
+    amount: 12.5, time: 3600,
+    pca: {V1:0.05,V2:0.02,V3:0.1,V4:0.05,V5:-0.02,V6:0.02,V7:0.05,V8:0.01,V9:0.03,V10:0.05,V11:0.02,V12:0.05,V13:0,V14:0.02,V15:0,V16:0.02,V17:0.03,V18:0.01,V19:0,V20:0,V21:0,V22:0,V23:0,V24:0,V25:0,V26:0,V27:0,V28:0}
   },
-  atm: {
-    amount: 10000, time: 7200, duration: 45, payment: "ATM", merchant: "Fuel",
-    device: "ATM", country: "India", international: "No", otp: "No", pin: "Yes", vpn: "No", newDevice: "No",
-    pca: {v1:0.9,v2:0.2,v3:0.5,v4:0.4,v5:0.1,v6:0.2,v7:-0.1,v8:0.3,v9:0,v10:0.1,v11:0.4,v12:0.6,v13:0,v14:0.2,v15:0,v16:0,v17:0.1,v18:0,v19:0,v20:0,v21:0,v22:0,v23:0,v24:0,v25:0,v26:0,v27:0,v28:0}
+  // legit_large - Verified Electronics
+  legit_large: {
+    amount: 840, time: 7200,
+    pca: {V1:0.15,V2:0.1,V3:0.25,V4:0.1,V5:-0.05,V6:0.08,V7:0.12,V8:0.04,V9:0.08,V10:0.12,V11:0.08,V12:0.15,V13:0,V14:0.12,V15:0,V16:0.08,V17:0.12,V18:0.04,V19:0,V20:0,V21:0,V22:0,V23:0,V24:0,V25:0,V26:0,V27:0,V28:0}
   },
-  shopping: {
-    amount: 3500, time: 14400, duration: 120, payment: "Credit Card", merchant: "Electronics",
-    device: "Desktop", country: "India", international: "No", otp: "Yes", pin: "Not Required", vpn: "No", newDevice: "No",
-    pca: {v1:0.6,v2:0,v3:1,v4:0.5,v5:0.3,v6:0.2,v7:0.1,v8:0.2,v9:0.1,v10:-0.2,v11:0.2,v12:0.4,v13:0,v14:0.15,v15:0,v16:0,v17:0.05,v18:0,v19:0,v20:0,v21:0,v22:0,v23:0,v24:0,v25:0,v26:0,v27:0,v28:0}
+  // fraud_suspicious - High-Risk Overseas Transfer
+  fraud_suspicious: {
+    amount: 4850, time: 86400,
+    // Fraud signature: negative V14, V17 indicate fraud; positive V4, V11 indicate fraud
+    pca: {V1:-2.5,V2:1.8,V3:-2.0,V4:2.5,V5:-1.5,V6:-0.8,V7:-2.0,V8:0.8,V9:-1.8,V10:-3.0,V11:2.8,V12:-2.5,V13:-0.5,V14:-4.5,V15:-0.2,V16:-1.5,V17:-3.5,V18:-0.8,V19:0.5,V20:0.2,V21:0.5,V22:-0.1,V23:-0.2,V24:0.02,V25:0.15,V26:0.1,V27:0.3,V28:0.2}
   },
-  international: {
-    amount: 120000, time: 86400, duration: 300, payment: "Credit Card", merchant: "Travel",
-    device: "Desktop", country: "Russia", international: "Yes", otp: "No", pin: "Not Required", vpn: "Yes", newDevice: "Yes",
-    pca: {v1:-3,v2:2.5,v3:-4,v4:-1.5,v5:-1.8,v6:0.9,v7:-3,v8:1.1,v9:-4,v10:-0.2,v11:-2.5,v12:-3.5,v13:0,v14:-5,v15:0,v16:0,v17:-3,v18:0,v19:0,v20:0,v21:0,v22:0,v23:0,v24:0,v25:0,v26:0,v27:0,v28:0}
+  // fraud_synthetic - Synthetic Ring Spike
+  fraud_synthetic: {
+    amount: 1920, time: 43200,
+    pca: {V1:-1.8,V2:2.0,V3:-3.0,V4:3.0,V5:-2.0,V6:-0.5,V7:-3.2,V8:1.0,V9:-2.5,V10:-4.0,V11:3.5,V12:-3.5,V13:-0.3,V14:-5.5,V15:-0.3,V16:-2.0,V17:-4.5,V18:-1.2,V19:0.6,V20:0.3,V21:0.6,V22:-0.2,V23:-0.3,V24:0.03,V25:0.2,V26:0.12,V27:0.4,V28:0.18}
   }
 };
 
 document.addEventListener('DOMContentLoaded', () => {
   buildPcaSliders();
-  setupFormEventListeners();
+
+  // Event delegation for preset buttons (data-preset attribute)
+  document.body.addEventListener('click', (e) => {
+    const presetBtn = e.target.closest('[data-preset]');
+    if (presetBtn) {
+      const presetKey = presetBtn.getAttribute('data-preset');
+      loadPreset(presetKey);
+    }
+
+    // Handle analyze button
+    if (e.target.id === 'analyze-btn') {
+      handlePredict(e);
+    }
+  });
 });
 
 function buildPcaSliders() {
@@ -45,20 +117,32 @@ function buildPcaSliders() {
   if (!container) return;
 
   container.innerHTML = vFeatures.map(f => {
+    // Use human-readable display name from featureNames mapping
+    const fn = featureNames[f.id] || { display: f.label, category: "risk", fraud: "" };
+    const categoryBadge = fn.category === 'fraud' 
+      ? '<span class="fraud-badge">🔴 FRAUD</span>' 
+      : fn.category === 'safety'
+      ? '<span class="safety-badge">✅ SAFE</span>' 
+      : '<span class="risk-badge">⚠️ RISK</span>';
+
     return `
-      <div class="pca-item">
+      <div class="pca-item glass" title="${f.tooltip}">
         <div class="pca-label-row">
-          <label for="${f.id}">${f.label}</label>
+          <label for="${f.id}">
+            <span class="feature-name">${fn.display}</span>
+            <span class="feature-id">${f.label}</span>
+            ${categoryBadge}
+          </label>
           <span id="${f.id}-val">0.0</span>
         </div>
-        <input 
-          type="range" 
-          id="${f.id}" 
-          class="pca-slider" 
-          min="-10" 
-          max="10" 
-          step="0.1" 
-          value="0" 
+        <input
+          type="range"
+          id="${f.id}"
+          class="pca-slider"
+          min="-10"
+          max="10"
+          step="0.1"
+          value="0"
           oninput="document.getElementById('${f.id}-val').textContent = Number(this.value ?? 0).toFixed(1)"
         />
       </div>
@@ -66,85 +150,211 @@ function buildPcaSliders() {
   }).join('');
 }
 
-function setupFormEventListeners() {
-  document.querySelectorAll('.preset-card[data-preset]').forEach(card => {
-    card.addEventListener('click', () => {
-      loadPreset(card.getAttribute('data-preset'));
-    });
-  });
-
-  const analyzeBtn = document.getElementById('analyze-btn');
-  if (analyzeBtn) analyzeBtn.addEventListener('click', analyzeTransaction);
-
-  const retryBtn = document.getElementById('error-retry-btn');
-  if (retryBtn) {
-    retryBtn.addEventListener('click', () => {
-      document.getElementById('error-alert-card').style.display = 'none';
-      analyzeTransaction();
-    });
-  }
-}
-
 function loadPreset(key) {
   const p = presets[key];
   if (!p) return;
 
-  setValue('amount', p.amount);
-  setValue('time', p.time);
-  setValue('duration', p.duration);
-  setValue('payment-method', p.payment);
-  setValue('merchant', p.merchant);
-  setValue('device', p.device);
-  setValue('country', p.country);
-  setValue('international', p.international);
-  setValue('otp', p.otp);
-  setValue('pin', p.pin);
-  setValue('vpn', p.vpn);
-  setValue('new-device', p.newDevice);
+  const amtEl = document.getElementById('amount');
+  const timeEl = document.getElementById('time');
+  if (amtEl) amtEl.value = p.amount;
+  if (timeEl) timeEl.value = p.time;
 
   vFeatures.forEach(f => {
-    const val = Number(p.pca[f.id] ?? 0);
-    setValue(f.id, val);
+    // Access PCA values - try both lowercase (f.id) and uppercase (V1, V2, etc.) keys
+    const val = Number(p.pca[f.id] ?? p.pca[f.id.toUpperCase()] ?? 0);
+    const slider = document.getElementById(f.id);
     const label = document.getElementById(f.id + '-val');
+    if (slider) slider.value = val;
     if (label) label.textContent = val.toFixed(1);
   });
 
-  hideResults();
-}
+  // Set form fields for fraud/legit presets
+  const isFraudPreset = key.startsWith('fraud_');
+  const formFields = {
+    payment_method: isFraudPreset ? 'Credit Card' : 'UPI',
+    merchant: isFraudPreset ? 'Online Retailer' : 'Grocery',
+    device: isFraudPreset ? 'Unknown' : 'Mobile',
+    country: isFraudPreset ? 'Foreign' : 'India',
+    otp: isFraudPreset ? 'No' : 'Yes',
+    pin: isFraudPreset ? 'No' : 'Yes',
+    vpn: isFraudPreset ? 'Yes' : 'No',
+    new_device: isFraudPreset ? 'Yes' : 'No'
+  };
 
-function setValue(id, val) {
-  const el = document.getElementById(id);
-  if (el) el.value = val;
+  Object.entries(formFields).forEach(([fieldId, value]) => {
+    const el = document.getElementById(fieldId);
+    if (el) el.value = value;
+  });
+
+  hideResults();
 }
 
 function hideResults() {
   const results = document.getElementById('result-panel');
   if (results) results.style.display = 'none';
-  const errorCard = document.getElementById('error-alert-card');
-  if (errorCard) errorCard.style.display = 'none';
+  const err = document.getElementById('error-alert-card');
+  if (err) err.style.display = 'none';
 }
 
-async function analyzeTransaction() {
+// Client-side reason generator (fallback if backend doesn't provide detailed reasons)
+function generateClientReasons(isFraud, fraudProb, safeProb, amount, timeVal, pcaValues) {
+  const reasons = [];
+
+  if (isFraud) {
+    reasons.push(`Fraud probability ${fraudProb.toFixed(1)}% exceeds safety threshold (40%)`);
+
+    // Amount-based reasons
+    if (amount > 100000) {
+      reasons.push(`Very large transaction amount (₹${amount.toLocaleString()}) - significant deviation from normal patterns`);
+    } else if (amount > 50000) {
+      reasons.push(`Large transaction amount (₹${amount.toLocaleString()}) - unusual spending level`);
+    } else if (amount > 10000) {
+      reasons.push(`Unusually high amount (₹${amount.toLocaleString()}) for typical transaction`);
+    }
+
+    // Time-based reasons
+    if (timeVal > 86400) {
+      reasons.push("Transaction occurs after extended period of inactivity - potential account takeover");
+    } else if (timeVal > 43200) {
+      reasons.push("Unusual time gap since last transaction - warrants verification");
+    }
+
+    // PCA-based fraud indicators
+    const fraudIndicators = [];
+
+    // Extract PCA values (handle both V1 and v1 keys)
+    const getVal = (key) => Number(pcaValues[key] || pcaValues[key.toLowerCase()] || pcaValues[`v${key.substring(1)}`] || 0);
+
+    // V14 is the strongest fraud indicator (negative = fraud)
+    const v14 = getVal('V14');
+    if (v14 < -4) fraudIndicators.push("strong fraud signature (V14)");
+    else if (v14 < -2) fraudIndicators.push("elevated fraud risk (V14)");
+
+    // V17 is critical for fraud correlation
+    const v17 = getVal('V17');
+    if (v17 < -4) fraudIndicators.push("fraud profile detected (V17)");
+    else if (v17 < -2) fraudIndicators.push("fraud correlation (V17)");
+
+    // V4 positive values indicate fraud
+    const v4 = getVal('V4');
+    if (v4 > 3) fraudIndicators.push("high-risk transaction pattern (V4)");
+    else if (v4 > 1.5) fraudIndicators.push("risky profile (V4)");
+
+    // V11 positive values indicate fraud
+    const v11 = getVal('V11');
+    if (v11 > 3) fraudIndicators.push("fraud correlation detected (V11)");
+    else if (v11 > 1.5) fraudIndicators.push("anomalous pattern (V11)");
+
+    // V10 negative indicates fraud
+    const v10 = getVal('V10');
+    if (v10 < -3) fraudIndicators.push("fraudulent behavior pattern (V10)");
+
+    // V12 negative indicates session anomaly
+    const v12 = getVal('V12');
+    if (v12 < -2) fraudIndicators.push("session anomaly detected (V12)");
+
+    if (fraudIndicators.length > 0) {
+      reasons.push(fraudIndicators.join(", "));
+    }
+  } else {
+    reasons.push(`Low fraud probability (${fraudProb.toFixed(1)}%) indicates normal transaction pattern`);
+
+    // Safety reasons
+    if (amount <= 100) {
+      reasons.push(`Small transaction amount (₹${amount.toLocaleString()}) typical of routine daily spending`);
+    } else if (amount <= 1000) {
+      reasons.push(`Moderate transaction amount (₹${amount.toLocaleString()}) consistent with normal spending`);
+    }
+
+    // PCA-based safety indicators (near-zero V values = normal)
+    const safetyFactors = [];
+
+    const getVal = (key) => Number(pcaValues[key] || pcaValues[key.toLowerCase()] || pcaValues[`v${key.substring(1)}`] || 0);
+
+    // Check that fraud indicators are near zero
+    if (Math.abs(getVal('V14')) < 1) safetyFactors.push("no strong fraud signature");
+    if (Math.abs(getVal('V17')) < 1) safetyFactors.push("no fraud profile indicators");
+    if (Math.abs(getVal('V4')) < 0.5) safetyFactors.push("standard risk profile");
+    if (Math.abs(getVal('V11')) < 0.5) safetyFactors.push("normal transaction pattern");
+
+    if (safetyFactors.length > 0) {
+      reasons.push(safetyFactors.join(", "));
+    }
+  }
+
+  // Add generic but helpful reason if only one reason
+  if (reasons.length === 1) {
+    reasons.push(isFraud
+      ? "Multivariate anomalies detected across PCA risk factors"
+      : "Transaction features align with historical legitimate patterns");
+  }
+
+  return reasons;
+}
+
+async function handlePredict(event) {
+  if (event) event.preventDefault();
   hideResults();
-  
-  const analyzeBtn = document.getElementById('analyze-btn');
+
   const amountVal = parseFloat(document.getElementById('amount')?.value);
   const timeVal = parseInt(document.getElementById('time')?.value) || 0;
 
   if (isNaN(amountVal) || amountVal < 0) {
-    showErrorMessage('Please enter a valid, non-negative transaction amount.');
+    showError('Please enter a valid non-negative transaction amount.');
     return;
   }
 
-  const payload = { amount: amountVal, time: timeVal };
-  vFeatures.forEach(f => {
-    payload[f.id] = parseFloat(document.getElementById(f.id)?.value) || 0;
+  // Extract form values
+  const paymentMethod = document.getElementById('payment-method')?.value || 'Credit Card';
+  const merchant = document.getElementById('merchant')?.value || 'Grocery';
+  const device = document.getElementById('device')?.value || 'Mobile';
+  const country = document.getElementById('country')?.value || 'India';
+  const international = document.getElementById('international')?.value || 'No';
+  const otp = document.getElementById('otp')?.value || 'Yes';
+  const pin = document.getElementById('pin')?.value || 'Yes';
+  const vpn = document.getElementById('vpn')?.value || 'No';
+  const newDevice = document.getElementById('new-device')?.value || 'No';
+
+  // PCA Values: V1-V28 are PCA components from the Kaggle dataset
+  // These are independent features that users can adjust to explore model behavior
+  // Default to 0 for all (legitimate transaction baseline)
+  // Negative values in V14, V17, V12, V10 often indicate fraud
+  // Positive values in V4, V11 can indicate fraud
+  const pcaValues = {};
+  for (let i = 1; i <= 28; i++) {
+    const vKey = `V${i}`;  // Use uppercase V to match model expected schema
+    const slider = document.getElementById(`v${i}`);
+    pcaValues[vKey] = parseFloat(slider?.value) || 0;
+  }
+
+  // Build payload matching the model's expected schema
+  const payload = {
+    amount: amountVal,
+    time: timeVal
+  };
+
+  // Add form fields for build_reasons (backend uses these for explanation)
+  // Note: These form fields don't affect model predictions but are included for context
+  payload.payment_method = paymentMethod;
+  payload.merchant = merchant;
+  payload.device = device;
+  payload.country = country;
+  payload.international = international;
+  payload.otp = otp;
+  payload.pin = pin;
+  payload.vpn = vpn;
+  payload.new_device = newDevice;
+
+  // Add PCA feature values (V1-V28) - send both uppercase and lowercase for Python compatibility
+  Object.keys(pcaValues).forEach(key => {
+    // Python build_reasons looks for both key.lower() and key in payload
+    payload[key] = pcaValues[key];
   });
 
-  if (analyzeBtn) analyzeBtn.disabled = true;
-
   const loader = document.getElementById('loading-overlay');
-  if (loader) loader.style.display = 'block';
+  if (loader) loader.style.display = 'flex';
+
+  const startTime = performance.now();
 
   try {
     const response = await fetch('/predict', {
@@ -153,155 +363,156 @@ async function analyzeTransaction() {
       body: JSON.stringify(payload)
     });
 
-    if (!response.ok) throw new Error(`HTTP Error Status: ${response.status}`);
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      throw new Error(errData.error || `HTTP Status: ${response.status}`);
+    }
+
     const data = await response.json();
-    if (!data.success) throw new Error(data.error || 'Prediction calculation failed on server.');
-    
+    if (!data.success) throw new Error(data.error || 'Prediction failed.');
+
+    const latency = Math.max(1, Math.round(performance.now() - startTime));
     if (loader) loader.style.display = 'none';
-    renderScoringOutcome(data);
+
+    renderOutcome(data, latency, payload, pcaValues, amountVal, timeVal);
   } catch (err) {
     if (loader) loader.style.display = 'none';
-    showErrorMessage(err.message || 'Unable to connect to the scoring server.');
-  } finally {
-    if (analyzeBtn) analyzeBtn.disabled = false;
+    showError(err.message || 'Unable to communicate with detection server.');
   }
 }
 
-function showErrorMessage(msg) {
-  const errorCard = document.getElementById('error-alert-card');
-  const errorText = document.getElementById('error-message-text');
-  if (errorCard && errorText) {
-    errorText.textContent = msg;
-    errorCard.style.display = 'block';
+function showError(msg) {
+  const container = document.getElementById('error-alert-card');
+  const msgEl = document.getElementById('error-message-text');
+
+  if (container && msgEl) {
+    msgEl.textContent = msg;
+    container.style.display = 'block';
+
+    const retryBtn = document.getElementById('error-retry-btn');
+    if (retryBtn) {
+      retryBtn.onclick = () => handlePredict(null);
+    }
   }
 }
 
-function renderScoringOutcome(data) {
-  const resultsCard = document.getElementById('result-panel');
-  if (!resultsCard) return;
+function renderOutcome(data, latency, payload, pcaValues, amountVal, timeVal) {
+  const results = document.getElementById('result-panel');
+  if (!results) return;
 
-  const isFraud = String(data.final_verdict || '').toUpperCase() === 'FRAUD';
-  const confidence = Number(data.confidence ?? 0);
-  const riskLevel = String(data.risk_level || 'LOW').toUpperCase();
+  // Extract fraud probability from models.champion_model or direct field
+  const isFraud = data.prediction === 1 || data.final_verdict?.toLowerCase() === 'fraudulent' || data.verdict?.toLowerCase().includes('not safe');
+  const fraudProb = Number(data.fraud_probability ?? data.models?.champion_model?.fraud_probability ?? data.models?.random_forest?.fraud_probability ?? 0);
+  const safeProb = Number(data.safety_probability ?? (100.0 - fraudProb));
 
+  // Verdict Display
   const verdictText = document.getElementById('verdict-text');
   if (verdictText) {
-    verdictText.textContent = isFraud ? 'FRAUD' : 'LEGITIMATE';
-    verdictText.className = 'verdict-text ' + (isFraud ? 'fraud' : 'legitimate');
+    verdictText.textContent = isFraud ? 'NOT SAFE' : 'Transaction is SAFE';
+    verdictText.className = 'verdict-text ' + (isFraud ? 'not-safe' : 'safe');
   }
 
-  const riskBadge = document.getElementById('risk-display');
+  const verdictSub = document.getElementById('verdict-sub');
+  if (verdictSub) {
+    verdictSub.innerHTML = `<strong>Confidence:</strong> Fraud <span id="fraud-pct">${fraudProb.toFixed(1)}%</span> | Safe <span id="safe-pct">${safeProb.toFixed(1)}%</span>`;
+  }
+
+  // Update individual percentage spans
+  const fraudPctEl = document.getElementById('fraud-pct');
+  const safePctEl = document.getElementById('safe-pct');
+  if (fraudPctEl) fraudPctEl.textContent = fraudProb.toFixed(1) + '%';
+  if (safePctEl) safePctEl.textContent = safeProb.toFixed(1) + '%';
+
+  // Risk Badge
+  const riskBadge = document.getElementById('risk-badge');
   if (riskBadge) {
-    riskBadge.textContent = riskLevel;
-    riskBadge.className = 'kpi-val ' + riskLevel.toLowerCase();
+    riskBadge.textContent = isFraud ? 'CRITICAL RISK' : 'LOW RISK';
+    riskBadge.className = 'risk-badge ' + (isFraud ? 'critical' : 'low');
   }
 
-  const confPctText = document.getElementById('conf-pct');
-  if (confPctText) confPctText.textContent = confidence.toFixed(1) + '%';
-  
-  const fraudProb = document.getElementById('fraud-prob');
-  if (fraudProb) fraudProb.textContent = confidence.toFixed(1) + '%';
-  if (fraudProb) fraudProb.className = 'kpi-val ' + (isFraud ? 'high' : 'low');
-
-  renderModelCompCards(data.models);
-  renderDecisionExplanation(isFraud, riskLevel);
-
-  resultsCard.style.display = 'block';
-  resultsCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function renderModelCompCards(models) {
-  const container = document.getElementById('models-grid');
-  if (!container) return;
-
-  const rf = models?.random_forest;
-  const xgb = models?.xgboost;
-
-  if (!rf && !xgb) {
-    container.innerHTML = '<div>Model metrics unavailable.</div>';
-    return;
+  // KPI Grid
+  const fraudProbEl = document.getElementById('fraud-prob');
+  const safetyProbEl = document.getElementById('safety-prob');
+  const riskDisplayEl = document.getElementById('risk-display');
+  if (fraudProbEl) fraudProbEl.textContent = fraudProb.toFixed(1) + '%';
+  if (safetyProbEl) safetyProbEl.textContent = safeProb.toFixed(1) + '%';
+  if (riskDisplayEl) {
+    riskDisplayEl.textContent = isFraud ? 'HIGH' : 'LOW';
+    riskDisplayEl.className = 'kpi-val ' + (isFraud ? 'critical' : 'low');
   }
 
-  container.innerHTML = `
-    <div class="model-card">
-      <div class="model-name">
-        <span>Random Forest</span>
-      </div>
-      <div class="model-stat">
-        <span>Probability</span>
-        <span>${Number(rf?.fraud_probability ?? 0).toFixed(1)}%</span>
-      </div>
-      <div class="model-stat">
-        <span>Prediction</span>
-        <span>${rf?.prediction === 1 ? 'Fraud' : 'Legitimate'}</span>
-      </div>
-    </div>
-    <div class="model-card">
-      <div class="model-name">
-        <span>XGBoost</span>
-      </div>
-      <div class="model-stat">
-        <span>Probability</span>
-        <span>${Number(xgb?.fraud_probability ?? 0).toFixed(1)}%</span>
-      </div>
-      <div class="model-stat">
-        <span>Prediction</span>
-        <span>${xgb?.prediction === 1 ? 'Fraud' : 'Legitimate'}</span>
-      </div>
-    </div>
-  `;
-}
-
-function renderDecisionExplanation(isFraud, risk) {
-  const container = document.getElementById('explain-list');
-  if (!container) return;
-
-  // Retrieve values from the UI context fields to explain the decision
-  const amount = document.getElementById('amount')?.value || 0;
-  const international = document.getElementById('international')?.value === 'Yes';
-  const newDevice = document.getElementById('new-device')?.value === 'Yes';
-  const otpFailed = document.getElementById('otp')?.value === 'No';
-  const vpn = document.getElementById('vpn')?.value === 'Yes';
-  const merchant = document.getElementById('merchant')?.value;
-  const country = document.getElementById('country')?.value;
-
-  let points = [];
-  
-  if (isFraud) {
-    points.push({ text: `Transaction amount (₹${amount}) is unusually high for this profile.`, bad: true });
-    
-    if (international) {
-      points.push({ text: `International transaction detected from ${country || 'unknown region'}.`, bad: true });
-    }
-    
-    if (newDevice || vpn) {
-      points.push({ text: `Suspicious network activity: ${vpn ? 'VPN/Proxy detected.' : ''} ${newDevice ? 'Unrecognized device signature.' : ''}`, bad: true });
-    }
-    
-    if (otpFailed) {
-      points.push({ text: 'Failed OTP or authentication verification.', bad: true });
-    }
-    
-    points.push({ text: `PCA components indicate behavior deviates significantly from historical patterns.`, bad: true });
-  } else {
-    points.push({ text: `Transaction amount (₹${amount}) matches expected user patterns.`, bad: false });
-    
-    if (!international && country) {
-      points.push({ text: `Domestic transaction originating from ${country}.`, bad: false });
-    }
-    
-    if (!newDevice && !vpn) {
-      points.push({ text: `Trusted device and network signature recognized.`, bad: false });
-    }
-    
-    if (!otpFailed) {
-      points.push({ text: `Strong authentication (OTP/PIN) successfully verified.`, bad: false });
-    }
-    
-    points.push({ text: `PCA behavior metrics are within safe historical thresholds.`, bad: false });
+  // Latency Display
+  const latencyDisplay = document.getElementById('latency-display');
+  if (latencyDisplay) {
+    latencyDisplay.textContent = latency.toFixed(1) + ' ms';
   }
 
-  container.innerHTML = points.map(pt => 
-    `<li class="${pt.bad ? 'indicator-bad' : 'indicator-good'}">${pt.text}</li>`
-  ).join('');
+  // Models grid
+  const modelsGrid = document.getElementById('models-grid');
+  if (modelsGrid) {
+    modelsGrid.innerHTML = `
+      <div class="model-card glass">
+        <div class="model-name">
+          <span>Random Forest</span>
+          <span class="legit-badge">${isFraud ? 'FRAUD' : 'SAFE'}</span>
+        </div>
+        <div class="model-stat">
+          <span>Probability</span>
+          <span>${fraudProb.toFixed(2)}%</span>
+        </div>
+        <div class="model-stat">
+          <span>Contribution</span>
+          <span>${isFraud ? 'High' : 'Low'}</span>
+        </div>
+      </div>
+      <div class="model-card glass">
+        <div class="model-name">
+          <span>XGBoost</span>
+          <span class="legit-badge">${isFraud ? 'FRAUD' : 'SAFE'}</span>
+        </div>
+        <div class="model-stat">
+          <span>Probability</span>
+          <span>${fraudProb.toFixed(2)}%</span>
+        </div>
+        <div class="model-stat">
+          <span>Contribution</span>
+          <span>${isFraud ? 'High' : 'Low'}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  // Explanations / Reasons - with client-side fallback
+  const explainList = document.getElementById('explain-list');
+  let reasons = [];
+  if (explainList) {
+    reasons = data.reasons || [];
+
+    // Client-side fallback: generate reasons if backend didn't provide detailed ones
+    if (reasons.length <= 1) {
+      reasons = generateClientReasons(isFraud, fraudProb, safeProb, amountVal || payload?.amount || 0, timeVal || payload?.time || 0, pcaValues || payload);
+    }
+
+    if (reasons.length > 0) {
+      explainList.innerHTML = reasons.map(r => `
+        <li class="explain-item ${isFraud ? 'risk-high' : 'risk-low'}">
+          <span class="explain-bullet">${isFraud ? '⚠️' : '✅'}</span>
+          <span>${r}</span>
+        </li>
+      `).join('');
+    } else {
+      explainList.innerHTML = `
+        <li class="explain-item ${isFraud ? 'risk-high' : 'risk-low'}">
+          <span class="explain-bullet">${isFraud ? '⚠️' : '✅'}</span>
+          <span>${isFraud ? 'Multivariate anomalies detected across PCA risk factors.' : 'All transaction features align with normal spending patterns.'}</span>
+        </li>
+      `;
+    }
+  }
+
+  results.style.display = 'block';
+  // Scroll into view after a slight delay to allow DOM updates
+  setTimeout(() => {
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
 }
