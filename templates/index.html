@@ -1,242 +1,241 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FraudSense AI - Enterprise Credit Card Fraud Detection</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FraudSense AI — Institutional Fraud Detection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
-  <div class="container">
-    <header class="header">
-      <h1 class="brand-title">FraudSense AI</h1>
-      <p class="brand-subtitle">Enterprise Credit Card Fraud Detection</p>
-      <div class="model-badge">Random Forest + XGBoost</div>
-    </header>
+    <div class="container centered-layout">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="brand-title">FraudSense AI</h1>
+            <p class="brand-subtitle">Enterprise Real-Time Transaction Security & Explainability Engine</p>
+            <div class="model-badge">
+                <span>Ensemble AI • Production Ready v2.4</span>
+            </div>
+        </header>
 
-    <div class="centered-layout">
-      <!-- Preset Cards Section -->
-      <section class="preset-section">
-        <h2 class="section-title">Preset Transactions</h2>
-        <div class="preset-cards">
-          
-          <button type="button" class="preset-card" data-preset="upi">
-            <div class="preset-card-header">
-              <span class="preset-name">UPI Payment</span>
-              <span class="preset-amount">₹250</span>
-            </div>
-            <div class="preset-details">
-              <span>Mobile</span> • <span>India</span> • <span>OTP Verified</span>
-            </div>
-            <div class="preset-action">[ Use ]</div>
-          </button>
+        <!-- Presets Section -->
+        <section class="preset-section">
+            <h3 class="section-title">Quick Simulation Presets</h3>
+            <div class="preset-cards">
+                <button type="button" class="preset-card glass" data-preset="legit_small">
+                    <div class="preset-card-header">
+                        <span class="preset-name">Standard Coffee Purchase</span>
+                        <span class="preset-amount">$12.50</span>
+                    </div>
+                    <div class="preset-details">
+                        <span>Local POS</span> • <span>Verified Device</span>
+                    </div>
+                    <span class="preset-action">Load Scenario →</span>
+                </button>
 
-          <button type="button" class="preset-card" data-preset="atm">
-            <div class="preset-card-header">
-              <span class="preset-name">ATM Withdrawal</span>
-              <span class="preset-amount">₹10,000</span>
-            </div>
-            <div class="preset-details">
-              <span>ATM</span> • <span>PIN Verified</span>
-            </div>
-            <div class="preset-action">[ Use ]</div>
-          </button>
+                <button type="button" class="preset-card glass" data-preset="legit_large">
+                    <div class="preset-card-header">
+                        <span class="preset-name">Verified Electronics</span>
+                        <span class="preset-amount">$840.00</span>
+                    </div>
+                    <div class="preset-details">
+                        <span>Trusted Merchant</span> • <span>3D Secure</span>
+                    </div>
+                    <span class="preset-action">Load Scenario →</span>
+                </button>
 
-          <button type="button" class="preset-card" data-preset="shopping">
-            <div class="preset-card-header">
-              <span class="preset-name">Online Shopping</span>
-              <span class="preset-amount">₹3,500</span>
-            </div>
-            <div class="preset-details">
-              <span>Credit Card</span> • <span>Chrome</span>
-            </div>
-            <div class="preset-action">[ Use ]</div>
-          </button>
+                <button type="button" class="preset-card danger glass" data-preset="fraud_suspicious">
+                    <div class="preset-card-header">
+                        <span class="preset-name">High-Risk Overseas Transfer</span>
+                        <span class="preset-amount">$4,850.00</span>
+                    </div>
+                    <div class="preset-details">
+                        <span>Anomaly IP</span> • <span>Unusual Velocity</span>
+                    </div>
+                    <span class="preset-action">Simulate Fraud →</span>
+                </button>
 
-          <button type="button" class="preset-card danger" data-preset="international">
-            <div class="preset-card-header">
-              <span class="preset-name">International Purchase</span>
-              <span class="preset-amount">₹1,20,000</span>
+                <button type="button" class="preset-card danger glass" data-preset="fraud_synthetic">
+                    <div class="preset-card-header">
+                        <span class="preset-name">Synthetic Ring Spike</span>
+                        <span class="preset-amount">$1,920.00</span>
+                    </div>
+                    <div class="preset-details">
+                        <span>Unusual PCA Vectors</span> • <span>New Device</span>
+                    </div>
+                    <span class="preset-action">Simulate Fraud →</span>
+                </button>
             </div>
-            <div class="preset-details">
-              <span>Foreign IP</span> • <span>VPN Detected</span>
-            </div>
-            <div class="preset-action">[ Use ]</div>
-          </button>
+        </section>
 
-        </div>
-      </section>
+        <!-- Main Form -->
+        <section class="form-section">
+            <h3 class="section-title">Transaction Parameter Console</h3>
+            <form id="fraudForm" onsubmit="handlePredict(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="amount">Transaction Amount ($)</label>
+                        <input type="number" step="0.01" id="amount" class="form-input" required value="125.00">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="time">Time Elapsed (Seconds)</label>
+                        <input type="number" id="time" class="form-input" required value="42100">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="payment-method">Payment Method</label>
+                        <select id="payment-method" class="form-input">
+                            <option value="Credit Card">Credit Card</option>
+                            <option value="Debit Card">Debit Card</option>
+                            <option value="UPI">UPI / Wallet</option>
+                            <option value="Net Banking">Net Banking</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="merchant">Merchant Category</label>
+                        <select id="merchant" class="form-input">
+                            <option value="Grocery">Grocery / Supermarket</option>
+                            <option value="Electronics">Electronics / Gadgets</option>
+                            <option value="Online Retailer">Online Retailer</option>
+                            <option value="Travel">Travel / Airlines</option>
+                            <option value="Restaurant">Restaurant / Dining</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="device">Device Fingerprint</label>
+                        <select id="device" class="form-input">
+                            <option value="Mobile">Trusted Mobile Device</option>
+                            <option value="Desktop">Known Desktop</option>
+                            <option value="Tablet">Personal Tablet</option>
+                            <option value="Unknown">Unknown / New Device</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="country">Origin Country</label>
+                        <select id="country" class="form-input">
+                            <option value="India">Domestic (India)</option>
+                            <option value="USA">United States</option>
+                            <option value="UK">United Kingdom</option>
+                            <option value="Foreign">Other Foreign IP</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="international">International Transaction</label>
+                        <select id="international" class="form-input">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="otp">OTP Verified</label>
+                        <select id="otp" class="form-input">
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pin">PIN Verified</label>
+                        <select id="pin" class="form-input">
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="vpn">VPN Detected</label>
+                        <select id="vpn" class="form-input">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="new-device">New Device</label>
+                        <select id="new-device" class="form-input">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </div>
+                </div>
 
-      <!-- Form Section -->
-      <section class="form-section">
-        <h2 class="section-title">Transaction Details</h2>
-        <form id="scoring-form" onsubmit="return false;">
-          
-          <div class="form-grid">
-            <div class="form-group">
-              <label class="form-label" for="amount">Transaction Amount (₹)</label>
-              <input type="number" id="amount" class="form-input" placeholder="e.g. 25000" step="0.01" min="0" required />
-            </div>
+                <!-- Advanced PCA features toggle -->
+                <details class="advanced-features glass">
+                    <summary>Advanced PCA Feature Vectors (V1 - V28)</summary>
+                    <div class="pca-grid" id="pca-grid-container">
+                        <!-- Populated dynamically or via JS -->
+                    </div>
+                </details>
 
-            <div class="form-group">
-              <label class="form-label" for="time">Transaction Time Offset (s)</label>
-              <input type="number" id="time" class="form-input" placeholder="e.g. 3600" step="1" min="0" required />
-            </div>
+                <button type="submit" class="btn-primary">
+                    Execute Real-Time Fraud Assessment
+                </button>
+            </form>
+        </section>
 
-            <div class="form-group">
-              <label class="form-label" for="duration">Transaction Duration (s)</label>
-              <input type="number" id="duration" class="form-input" placeholder="e.g. 45" step="1" min="0" />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="payment-method">Payment Method</label>
-              <select id="payment-method" class="form-select">
-                <option value="Credit Card">Credit Card</option>
-                <option value="Debit Card">Debit Card</option>
-                <option value="UPI">UPI</option>
-                <option value="Net Banking">Net Banking</option>
-                <option value="ATM">ATM Withdrawal</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="merchant">Merchant Category</label>
-              <select id="merchant" class="form-select">
-                <option value="Grocery">Grocery</option>
-                <option value="Electronics">Electronics</option>
-                <option value="Fuel">Fuel</option>
-                <option value="Travel">Travel</option>
-                <option value="Restaurant">Restaurant</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="device">Device Type</label>
-              <select id="device" class="form-select">
-                <option value="Mobile">Mobile</option>
-                <option value="Desktop">Desktop</option>
-                <option value="POS">POS Terminal</option>
-                <option value="ATM">ATM Machine</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="country">Country</label>
-              <input type="text" id="country" class="form-input" placeholder="e.g. India" value="India" />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="international">International Transaction?</label>
-              <select id="international" class="form-select">
-                <option value="No">No</option>
-                <option value="Yes">Yes</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="otp">OTP Verified?</label>
-              <select id="otp" class="form-select">
-                <option value="Yes">Yes</option>
-                <option value="No">No</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="pin">PIN Verified?</label>
-              <select id="pin" class="form-select">
-                <option value="Yes">Yes</option>
-                <option value="No">No</option>
-                <option value="Not Required">Not Required</option>
-              </select>
-            </div>
-            
-            <div class="form-group">
-              <label class="form-label" for="vpn">VPN/Proxy Detected?</label>
-              <select id="vpn" class="form-select">
-                <option value="No">No</option>
-                <option value="Yes">Yes</option>
-              </select>
-            </div>
-            
-            <div class="form-group">
-              <label class="form-label" for="new-device">New Device?</label>
-              <select id="new-device" class="form-select">
-                <option value="No">No</option>
-                <option value="Yes">Yes</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Hidden Advanced PCA Configuration -->
-          <details class="advanced-features">
-            <summary>Advanced AI Configuration ▼</summary>
-            <div style="margin-top: 16px; color: var(--text-muted); font-size: 14px;">
-              The model is trained on PCA-transformed features (V1-V28). These are hidden by default as they are not human-readable.
-            </div>
-            <div class="pca-grid" id="pca-grid-container">
-              <!-- Rendered via JS -->
-            </div>
-          </details>
-
-          <button type="button" class="btn-primary" id="analyze-btn">Analyze Transaction</button>
-        </form>
-      </section>
-
-      <!-- Loading / Error states -->
-      <div id="loading-overlay" class="loading-overlay" style="display:none;">
-        <div class="spinner"></div>
-        <p>Analyzing transaction...</p>
-      </div>
-      <div id="error-alert-card" class="error-card" style="display:none;">
-        <p id="error-message-text"></p>
-        <button id="error-retry-btn" class="preset-btn" style="margin-top: 16px;">Retry</button>
-      </div>
-
-      <!-- RESULTS SECTION -->
-      <section class="result-section" id="result-panel" style="display:none;">
-        <div class="result-header">
-          <h2 class="section-title" style="border:none; margin:0; text-align:center;">FRAUD DETECTION RESULT</h2>
+        <!-- Loading State -->
+        <div id="loading-overlay" class="loading-overlay glass" style="display: none;">
+            <div class="spinner"></div>
+            <p style="font-weight: 600; font-size: 16px;">Analyzing transaction vector signatures...</p>
+            <p style="font-size: 13px; color: var(--text-muted); margin-top: 6px;">Running Random Forest & XGBoost ensemble evaluation</p>
         </div>
 
-        <div class="verdict-display">
-          <div class="verdict-text" id="verdict-text">LEGITIMATE</div>
+        <!-- Error State -->
+        <div id="error-alert-card" class="error-card glass" style="display: none;">
+            <p id="error-message-text" style="margin: 0 0 16px 0;"></p>
+            <button id="error-retry-btn" class="btn-primary" style="width: auto; padding: 8px 24px;">Retry</button>
         </div>
 
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-label">Confidence</div>
-            <div class="kpi-val" id="conf-pct">0.0%</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Risk Level</div>
-            <div class="kpi-val" id="risk-display">LOW</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Fraud Probability</div>
-            <div class="kpi-val" id="fraud-prob">0.0%</div>
-          </div>
+        <!-- Results Output -->
+        <div id="result-panel" class="result-section glass" style="display: none;">
+            <div class="result-header">
+                <span style="font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600;">Assessment Result</span>
+            </div>
+
+            <div class="verdict-display glass">
+                <div id="verdict-text" class="verdict-text">Transaction is SAFE</div>
+                <div id="verdict-sub" class="verdict-sub">
+                    Confidence: Fraud <span id="fraud-pct">0.6%</span> | Safe <span id="safe-pct">99.4%</span>
+                </div>
+            </div>
+
+            <div class="risk-banner">
+                <div id="risk-badge" class="risk-badge low">Risk Level: Low</div>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card glass">
+                    <div class="kpi-label">Fraud Probability</div>
+                    <div id="fraud-prob" class="kpi-val low">0.6%</div>
+                </div>
+                <div class="kpi-card glass">
+                    <div class="kpi-label">Safety Probability</div>
+                    <div id="safety-prob" class="kpi-val low">99.4%</div>
+                </div>
+                <div class="kpi-card glass">
+                    <div class="kpi-label">Risk Level</div>
+                    <div id="risk-display" class="kpi-val low">LOW</div>
+                </div>
+            </div>
+
+            <div class="explanation-box glass">
+                <div class="explain-title">Explainability & Risk Factors (SHAP Analysis)</div>
+                <ul id="explain-list" class="explain-list">
+                    <!-- Populated dynamically -->
+                </ul>
+            </div>
+
+            <div class="model-details glass">
+                <div class="explain-title">Model Diagnostics & Latency</div>
+                <div id="latencyVal" class="model-stat" style="display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted);">
+                    <span>Processing Latency</span>
+                    <span id="latency-display">4.2 ms</span>
+                </div>
+                <div id="models-grid" class="models-grid glass">
+                    <!-- Model cards populated dynamically -->
+                </div>
+            </div>
         </div>
-
-        <div class="explanation-box">
-          <h3 class="explain-title">AI Explanation</h3>
-          <ul id="explain-list" class="explain-list">
-            <!-- Rendered via JS -->
-          </ul>
-        </div>
-
-        <details class="model-details">
-          <summary>Model Details ▼</summary>
-          <div class="models-grid" id="models-grid">
-            <!-- Rendered via JS -->
-          </div>
-        </details>
-      </section>
-
     </div>
-  </div>
 
-  <script src="/static/js/animations.js"></script>
-  <script src="/static/js/app.js"></script>
+    <script src="/static/js/app.js"></script>
 </body>
 </html>
