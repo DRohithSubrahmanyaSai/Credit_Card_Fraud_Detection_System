@@ -40,20 +40,20 @@ const featureNames = {
   v1: { display: "Spending Anomaly", category: "safety", fraud: "Negative values indicate unusual patterns" },
   v2: { display: "Amount Deviation", category: "risk", fraud: "Positive values indicate spending pattern change" },
   v3: { display: "Time Pattern", category: "safety", fraud: "Negative values indicate fraud timing" },
-  v4: { display: "High-Risk ⚠️", category: "fraud", fraud: "Positive values = fraud correlation" },
+  v4: { display: "High-Risk Indicator", category: "fraud", fraud: "Positive values = fraud correlation" },
   v5: { display: "Amount Cluster", category: "risk", fraud: "Unusual high-value clusters" },
   v6: { display: "Geo-Speed", category: "risk", fraud: "Rapid location changes = fraud" },
   v7: { display: "Merchant Risk", category: "fraud", fraud: "Suspicious establishment type" },
   v8: { display: "Device Anomaly", category: "risk", fraud: "Different device = risk" },
   v9: { display: "Time Deviation", category: "risk", fraud: "Atypical transaction hours" },
-  v10: { display: "Fraud Signal 🔴", category: "fraud", fraud: "Strong negative = fraud" },
-  v11: { display: "Fraud Correl. ⚠️", category: "fraud", fraud: "Positive = fraud predictor" },
+  v10: { display: "Fraud Signal", category: "fraud", fraud: "Strong negative = fraud" },
+  v11: { display: "Fraud Correlation", category: "fraud", fraud: "Positive = fraud predictor" },
   v12: { display: "Session Risk", category: "risk", fraud: "Suspicious transaction chain" },
   v13: { display: "Velocity Risk", category: "risk", fraud: "Abnormal frequency patterns" },
-  v14: { display: "CRITICAL 🔴 FRAUD", category: "fraud", fraud: "NEGATIVE = strongest fraud signal" },
+  v14: { display: "Critical Fraud Indicator", category: "fraud", fraud: "NEGATIVE = strongest fraud signal" },
   v15: { display: "Behavior Shift", category: "risk", fraud: "Unusual activity signature" },
   v16: { display: "Auth Risk", category: "risk", fraud: "Weak verification indicators" },
-  v17: { display: "ID Risk 🔴", category: "fraud", fraud: "NEGATIVE = fraud profile" },
+  v17: { display: "Identity Risk", category: "fraud", fraud: "NEGATIVE = fraud profile" },
   v18: { display: "Balance Anomaly", category: "risk", fraud: "Unusual account state" },
   v19: { display: "Cluster Risk", category: "risk", fraud: "Similar to fraud patterns" },
   v20: { display: "Network Velocity", category: "risk", fraud: "Connected account risk" },
@@ -517,14 +517,14 @@ function renderOutcome(data, latency, payload, pcaValues, amountVal, timeVal) {
     if (reasons.length > 0) {
       explainList.innerHTML = reasons.map(r => `
         <li class="explain-item ${isFraud ? 'risk-high' : 'risk-low'}">
-          <span class="explain-bullet">${isFraud ? '⚠️' : '✅'}</span>
+          <span class="explain-bullet">${isFraud ? '!' : '✓'}</span>
           <span>${r}</span>
         </li>
       `).join('');
     } else {
       explainList.innerHTML = `
         <li class="explain-item ${isFraud ? 'risk-high' : 'risk-low'}">
-          <span class="explain-bullet">${isFraud ? '⚠️' : '✅'}</span>
+          <span class="explain-bullet">${isFraud ? '!' : '✓'}</span>
           <span>${isFraud ? 'Multivariate anomalies detected across PCA risk factors.' : 'All transaction features align with normal spending patterns.'}</span>
         </li>
       `;
