@@ -192,14 +192,15 @@ function loadPreset(key) {
   // Set form fields for fraud/legit presets
   const isFraudPreset = key.startsWith('fraud_');
   const formFields = {
-    payment_method: isFraudPreset ? 'Credit Card' : 'UPI',
-    merchant: isFraudPreset ? 'Online Retailer' : 'Grocery',
-    device: isFraudPreset ? 'Unknown' : 'Mobile',
-    country: isFraudPreset ? 'Foreign' : 'India',
-    otp: isFraudPreset ? 'No' : 'Yes',
-    pin: isFraudPreset ? 'No' : 'Yes',
-    vpn: isFraudPreset ? 'Yes' : 'No',
-    new_device: isFraudPreset ? 'Yes' : 'No'
+    'payment-method': isFraudPreset ? 'Credit Card' : 'UPI',
+    'merchant': isFraudPreset ? 'Online Retailer' : 'Grocery',
+    'device': isFraudPreset ? 'Unknown' : 'Mobile',
+    'country': isFraudPreset ? 'Foreign' : 'India',
+    'international': isFraudPreset ? 'Yes' : 'No',
+    'otp': isFraudPreset ? 'No' : 'Yes',
+    'pin': isFraudPreset ? 'No' : 'Yes',
+    'vpn': isFraudPreset ? 'Yes' : 'No',
+    'new-device': isFraudPreset ? 'Yes' : 'No'
   };
 
   Object.entries(formFields).forEach(([fieldId, value]) => {

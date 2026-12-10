@@ -1,0 +1,48 @@
+version: "3.8"
+
+services:
+  fraud-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fraudsense-api
+    ports:
+      - "${PORT:-5000}:5000"
+    environment:
+      - FLASK_ENV=${FLASK_ENV:-production}
+      - PORT=${PORT:-5000}
+      - DATABASE_URL=${DATABASE_URL:-sqlite:///outputs/fraud_detection.db}
+      - MLFLOW_TRACKING_URI=${MLFLOW_TRACKING_URI:-}
+    volumes:
+      - ./outputs:/app/outputs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:2.14.0
+    container_name: fraudsense-mlflow
+    environment:
+      - MLFLOW_BACKEND_STORAGE_URI=${MLFLOW_BACKEND_STORAGE_URI:-sqlite:///mlflow.db}
+      - MLFLOW_DEFAULT_BUCKET_ROOT_FILETYPE=s3
+    ports:
+      - "5001:5000"
+    volumes:
+      - ./outputs/mlruns:/mlflow/mlruns
+      - ./outputs/artifacts:/mlflow/artifacts
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri ${MLFLOW_BACKEND_STORAGE_URI:-sqlite:///mlflow.db}
+      --default-artifact-root /mlflow/artifacts
+    restart: unless-stopped
+    profiles:
+      - monitoring
+
+volumes:
+  fraud-outputs:
+    driver: local
