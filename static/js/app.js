@@ -119,26 +119,20 @@ function buildPcaSliders() {
   container.innerHTML = vFeatures.map(f => {
     // Use human-readable display name from featureNames mapping
     const fn = featureNames[f.id] || { display: f.label, category: "risk", fraud: "" };
-    const categoryBadge = fn.category === 'fraud' 
-      ? '<span class="fraud-badge">🔴 FRAUD</span>' 
-      : fn.category === 'safety'
-      ? '<span class="safety-badge">✅ SAFE</span>' 
-      : '<span class="risk-badge">⚠️ RISK</span>';
+    const category = fn.category;
 
     return `
-      <div class="pca-item glass" title="${f.tooltip}">
-        <div class="pca-label-row">
-          <label for="${f.id}">
-            <span class="feature-name">${fn.display}</span>
-            <span class="feature-id">${f.label}</span>
-            ${categoryBadge}
-          </label>
-          <span id="${f.id}-val">0.0</span>
+      <div class="pca-card" title="${f.tooltip}">
+        <div class="pca-header">
+          <span class="pca-value ${category}">${fn.display}</span>
+          <span class="pca-status ${category}">${category.toUpperCase()}</span>
         </div>
+        <span class="pca-label">${f.label}</span>
+        <span id="${f.id}-val" class="pca-value-display ${category}">0.0</span>
         <input
           type="range"
           id="${f.id}"
-          class="pca-slider"
+          class="pca-slider ${category}"
           min="-10"
           max="10"
           step="0.1"
@@ -164,8 +158,35 @@ function loadPreset(key) {
     const val = Number(p.pca[f.id] ?? p.pca[f.id.toUpperCase()] ?? 0);
     const slider = document.getElementById(f.id);
     const label = document.getElementById(f.id + '-val');
-    if (slider) slider.value = val;
-    if (label) label.textContent = val.toFixed(1);
+
+    if (slider) {
+      slider.value = val;
+      // Update slider class based on feature category
+      const fn = featureNames[f.id] || { category: "risk" };
+      slider.className = `pca-slider ${fn.category}`;
+      // Update thumb color based on value
+      if (val < -2 || val > 3) {
+        slider.classList.add('fraud');
+        slider.classList.remove('safe', 'risk');
+      } else if (Math.abs(val) > 1) {
+        slider.classList.add('risk');
+        slider.classList.remove('safe', 'fraud');
+      } else {
+        slider.classList.add('safe');
+        slider.classList.remove('risk', 'fraud');
+      }
+    }
+    if (label) {
+      label.textContent = val.toFixed(1);
+      // Update label class based on value
+      if (val < -2 || val > 3) {
+        label.className = 'pca-value-display fraud';
+      } else if (Math.abs(val) > 1) {
+        label.className = 'pca-value-display risk';
+      } else {
+        label.className = 'pca-value-display safe';
+      }
+    }
   });
 
   // Set form fields for fraud/legit presets
